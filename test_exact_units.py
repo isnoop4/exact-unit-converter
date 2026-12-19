@@ -264,3 +264,62 @@ class LibraryApi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RoundTripProperty(unittest.TestCase):
+    """A -> smallest -> A (and A -> B -> A) must return the exact value."""
+
+    CHAINS = {
+        "ethereum": ["wei", "kwei", "mwei", "gwei", "szabo", "finney", "ether"],
+        "bitcoin": ["satoshi", "bit", "mbtc", "btc"],
+        "solana": ["lamport", "sol"],
+    }
+    SMALLEST = {"ethereum": "wei", "bitcoin": "satoshi", "solana": "lamport"}
+
+    def sample_smallest_counts(self):
+        import random
+
+        rng = random.Random(20261219)  # fixed seed: reproducible failures
+        values = [0, 1, 2, 9, 10, 999, 1000, 21000, 10**18, 10**18 + 1,
+                  2**64 - 1, 2**64, 10**100]
+        values += [rng.randrange(0, 10**30) for _ in range(200)]
+        values += [rng.randrange(0, 10**6) for _ in range(200)]
+        return values
+
+    def test_smallest_to_unit_and_back_is_identity(self):
+        for chain, units in self.CHAINS.items():
+            smallest_unit = self.SMALLEST[chain]
+            for count in self.sample_smallest_counts():
+                for unit in units:
+                    rendered = convert(f"{count} {smallest_unit}", unit)
+                    back = convert(f"{rendered} {unit}", smallest_unit)
+                    self.assertEqual(
+                        back, str(count),
+                        f"{count} {smallest_unit} -> {rendered} {unit} -> {back}",
+                    )
+
+    def test_unit_to_unit_and_back_is_identity(self):
+        for chain, units in self.CHAINS.items():
+            smallest_unit = self.SMALLEST[chain]
+            for count in self.sample_smallest_counts()[::37]:
+                for unit_a in units:
+                    for unit_b in units:
+                        in_a = convert(f"{count} {smallest_unit}", unit_a)
+                        in_b = convert(f"{in_a} {unit_a}", unit_b)
+                        back = convert(f"{in_b} {unit_b}", unit_a)
+                        self.assertEqual(back, in_a)
+
+    def test_custom_decimals_round_trip(self):
+        for decimals in (0, 2, 6, 8, 9, 18, 24):
+            for count in self.sample_smallest_counts()[::53]:
+                rendered = convert(f"{count} base", "token", decimals=decimals)
+                back = convert(f"{rendered} token", "base", decimals=decimals)
+                self.assertEqual(back, str(count))
+
+    def test_no_float_anywhere_in_source(self):
+        # The exactness claim, checked mechanically: the core module must
+        # not construct floats or import decimal/fractions shortcuts.
+        source = (HERE / "exact_units.py").read_text()
+        for forbidden in ("float(", "import decimal", "from decimal",
+                          "import fractions", "from fractions"):
+            self.assertNotIn(forbidden, source)
