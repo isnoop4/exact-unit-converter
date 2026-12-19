@@ -1,0 +1,204 @@
+{
+    "cases": [
+        {
+            "input": "1.5 ether",
+            "to": "wei"
+        },
+        {
+            "input": "21000 gwei",
+            "to": "ether"
+        },
+        {
+            "input": "0.1 ether",
+            "to": "wei"
+        },
+        {
+            "input": "1 wei",
+            "to": "ether"
+        },
+        {
+            "input": "1.5eth",
+            "to": "gwei"
+        },
+        {
+            "input": "0001.50 ETH",
+            "to": "wei"
+        },
+        {
+            "input": " 2 sol ",
+            "to": "lamport"
+        },
+        {
+            "input": "1 satoshi",
+            "to": "btc"
+        },
+        {
+            "input": "0.00000001 btc",
+            "to": "sats"
+        },
+        {
+            "input": "1.5000000000 gwei",
+            "to": "wei"
+        },
+        {
+            "input": "0 ether",
+            "to": "wei"
+        },
+        {
+            "input": "1000000000000000000000000000000 wei",
+            "to": "ether"
+        },
+        {
+            "decimals": 6,
+            "input": "1.5 token",
+            "to": "base"
+        },
+        {
+            "decimals": 6,
+            "input": "1500000 base",
+            "to": "token"
+        },
+        {
+            "decimals": 0,
+            "input": "1 token",
+            "to": "base"
+        },
+        {
+            "input": "0.5 wei",
+            "rounding": "floor",
+            "to": "ether"
+        },
+        {
+            "input": "0.5 wei",
+            "rounding": "ceil",
+            "to": "wei"
+        },
+        {
+            "input": "1.5 wei",
+            "rounding": "half-even",
+            "to": "wei"
+        },
+        {
+            "input": "2.5 wei",
+            "rounding": "half-even",
+            "to": "wei"
+        },
+        {
+            "input": "1e18 wei",
+            "to": "ether"
+        },
+        {
+            "input": "0x10 wei",
+            "to": "ether"
+        },
+        {
+            "input": "NaN ether",
+            "to": "wei"
+        },
+        {
+            "input": "inf ether",
+            "to": "wei"
+        },
+        {
+            "input": "\uff11.\uff15 ether",
+            "to": "wei"
+        },
+        {
+            "input": "1,000 ether",
+            "to": "wei"
+        },
+        {
+            "input": "1_000 ether",
+            "to": "wei"
+        },
+        {
+            "input": "1.000,5 ether",
+            "to": "wei"
+        },
+        {
+            "input": "-1 ether",
+            "to": "wei"
+        },
+        {
+            "input": "+1 ether",
+            "to": "wei"
+        },
+        {
+            "input": "-0 ether",
+            "to": "wei"
+        },
+        {
+            "input": ".5 ether",
+            "to": "wei"
+        },
+        {
+            "input": "5. ether",
+            "to": "wei"
+        },
+        {
+            "input": "1.2.3 ether",
+            "to": "wei"
+        },
+        {
+            "input": "",
+            "to": "wei"
+        },
+        {
+            "input": "   ",
+            "to": "wei"
+        },
+        {
+            "input": "ether",
+            "to": "wei"
+        },
+        {
+            "input": "1.5",
+            "to": "wei"
+        },
+        {
+            "input": "0.5 wei",
+            "to": "ether"
+        },
+        {
+            "input": "0.000000001 satoshi",
+            "to": "btc"
+        },
+        {
+            "input": "1 ether",
+            "to": "satoshi"
+        },
+        {
+            "input": "1 btc",
+            "to": "sol"
+        },
+        {
+            "input": "1 doge",
+            "to": "wei"
+        },
+        {
+            "input": "1 ether",
+            "to": "doge"
+        },
+        {
+            "decimals": 6,
+            "input": "1.5 token",
+            "to": "wei"
+        },
+        {
+            "decimals": 6,
+            "input": "1.5 ether",
+            "to": "base"
+        },
+        {
+            "decimals": 1001,
+            "input": "1 token",
+            "to": "base"
+        },
+        {
+            "decimals": -1,
+            "input": "1 token",
+            "to": "base"
+        }
+    ],
+    "comment": "Shared cases for tools/check_parity.py: the Python reference (exact_units.py) and the demo's JavaScript mirror (docs/converter.js) must agree on accept/reject, value, and error wording for every case."
+}
