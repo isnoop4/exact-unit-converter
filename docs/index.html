@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>exact-unit-converter — Precision demo</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 760px;
+         padding: 24px 16px 64px; line-height: 1.5; }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  .lane { opacity: .75; margin-top: 0; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .card { border: 1px solid #8886; border-radius: 12px; padding: 16px;
+          margin: 20px 0; }
+  label { display: block; font-size: .85rem; opacity: .8; margin-top: 10px; }
+  input, select { width: 100%; box-sizing: border-box; padding: 10px;
+                  font-size: 1rem; border-radius: 8px;
+                  border: 1px solid #8888; background: transparent;
+                  color: inherit; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+  #result { margin-top: 16px; padding: 14px; border-radius: 8px;
+            word-break: break-all; min-height: 1.5em; }
+  #result.ok { background: #2e7d3222; border: 1px solid #2e7d3266; }
+  #result.err { background: #c6282822; border: 1px solid #c6282866; }
+  #result .big { font-size: 1.25rem; font-weight: 600; }
+  #result .sub { opacity: .75; font-size: .85rem; margin-top: 6px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button { padding: 7px 12px; border-radius: 999px; border: 1px solid #8888;
+           background: transparent; color: inherit; cursor: pointer;
+           font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+  button:hover { border-color: currentColor; }
+  footer { opacity: .75; font-size: .9rem; margin-top: 32px; }
+</style>
+</head>
+<body>
+<h1>exact-unit-converter</h1>
+<p class="lane">Code Olympics Winter Championship 2026 — <strong>Precision</strong> lane.
+Exact crypto denomination conversion (ETH, BTC, SOL, custom decimals) with
+integer arithmetic only. No floats, no silent rounding, hostile input refused
+with a clear message — never guessed.</p>
+
+<div class="card">
+  <label for="amount">Amount (number + unit)</label>
+  <input id="amount" class="mono" value="1.5 ether" autocomplete="off"
+         spellcheck="false">
+  <div class="row">
+    <div>
+      <label for="to">Convert to</label>
+      <input id="to" class="mono" value="wei" autocomplete="off"
+             spellcheck="false">
+    </div>
+    <div>
+      <label for="decimals">Custom decimals (optional)</label>
+      <input id="decimals" class="mono" placeholder="e.g. 6" inputmode="numeric"
+             autocomplete="off">
+    </div>
+    <div>
+      <label for="rounding">Rounding (default: refuse)</label>
+      <select id="rounding">
+        <option value="">refuse</option>
+        <option value="floor">floor</option>
+        <option value="ceil">ceil</option>
+        <option value="half-even">half-even</option>
+      </select>
+    </div>
+  </div>
+  <div id="result" class="mono" aria-live="polite"></div>
+
+  <p><strong>Try a hostile input</strong> — each one is refused live, with the
+  same message the Python reference prints:</p>
+  <div class="presets" id="hostile"></div>
+
+  <p><strong>And exact ones</strong> a float would mangle:</p>
+  <div class="presets" id="exact"></div>
+</div>
+
+<p>Units: wei, kwei, mwei, gwei, szabo, finney, ether (aliases babbage,
+lovelace, shannon, eth) · satoshi, bit, mbtc, btc (sat, sats, bitcoin) ·
+lamport, sol · with custom decimals: base, token. Unit names are
+case-insensitive; <code>1.5eth</code> and leading zeros are accepted and
+normalised. Cross-chain conversion is refused: there is no exact answer.</p>
+
+<footer>
+<p>This page runs a JavaScript mirror (<code>converter.js</code>, BigInt
+arithmetic) of the Python reference implementation in
+<a href="https://github.com/isnoop4/exact-unit-converter">the repository</a>.
+A parity check (<code>tools/check_parity.py</code> over
+<code>tools/parity_cases.json</code>) verifies both implementations accept,
+reject, and word errors identically. The reference test suite is one
+command: <code>python3 -m unittest discover -v</code>.</p>
+</footer>
+
+<script src="converter.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+
+function run() {
+  const decText = $("decimals").value.trim();
+  const decimals = decText === "" ? null : Number(decText);
+  const rounding = $("rounding").value || null;
+  const out = convertExact($("amount").value, $("to").value,
+                           { decimals, rounding });
+  const box = $("result");
+  box.replaceChildren();
+  if (out.ok) {
+    box.className = "mono ok";
+    const big = document.createElement("div");
+    big.className = "big";
+    big.textContent = "= " + out.value + " " + $("to").value.trim().toLowerCase();
+    const sub = document.createElement("div");
+    sub.className = "sub";
+    sub.textContent = "exact smallest-unit count: " + out.smallest +
+                      " (" + out.chain + ", integer — no float involved)";
+    box.append(big, sub);
+  } else {
+    box.className = "mono err";
+    box.textContent = "error: " + out.error;
+  }
+}
+
+for (const id of ["amount", "to", "decimals", "rounding"]) {
+  $(id).addEventListener("input", run);
+  $(id).addEventListener("change", run);
+}
+
+function preset(parent, label, amount, to, decimals) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = label;
+  b.addEventListener("click", () => {
+    $("amount").value = amount;
+    $("to").value = to;
+    $("decimals").value = decimals === undefined ? "" : String(decimals);
+    $("rounding").value = "";
+    run();
+  });
+  parent.appendChild(b);
+}
+
+const hostile = $("hostile");
+preset(hostile, "1e18 wei → ether", "1e18 wei", "ether");
+preset(hostile, "0x10 wei → ether", "0x10 wei", "ether");
+preset(hostile, "NaN ether → wei", "NaN ether", "wei");
+preset(hostile, "１.５ ether → wei (full-width)", "１.５ ether", "wei");
+preset(hostile, "1,000 ether → wei", "1,000 ether", "wei");
+preset(hostile, "1_000 ether → wei", "1_000 ether", "wei");
+preset(hostile, "-1 ether → wei", "-1 ether", "wei");
+preset(hostile, ".5 ether → wei", ".5 ether", "wei");
+preset(hostile, "0.5 wei → ether", "0.5 wei", "ether");
+preset(hostile, "1 ether → satoshi", "1 ether", "satoshi");
+preset(hostile, "1 doge → wei", "1 doge", "wei");
+preset(hostile, "(empty) → wei", "", "wei");
+
+const exact = $("exact");
+preset(exact, "0.1 ether → wei", "0.1 ether", "wei");
+preset(exact, "1 wei → ether", "1 wei", "ether");
+preset(exact, "21000 gwei → ether", "21000 gwei", "ether");
+preset(exact, "1 satoshi → btc", "1 satoshi", "btc");
+preset(exact, "1.5eth → gwei", "1.5eth", "gwei");
+preset(exact, "1.5 token → base (decimals 6)", "1.5 token", "base", 6);
+preset(exact, "10^30 wei → ether", "1" + "0".repeat(30) + " wei", "ether");
+
+run();
+</script>
+</body>
+</html>
