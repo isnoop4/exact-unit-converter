@@ -277,3 +277,73 @@ def convert(
     """
     amount = parse_amount(text, decimals=decimals, rounding=rounding)
     return amount.to(to_unit, decimals=decimals)
+
+
+def _unit_listing() -> str:
+    lines = []
+    for chain, aliases in _TABLES.items():
+        seen: dict[str, int] = {}
+        for canonical, exponent in aliases.values():
+            seen[canonical] = exponent
+        parts = ", ".join(
+            f"{name} (10^{exp})" for name, exp in sorted(seen.items(), key=lambda kv: kv[1])
+        )
+        lines.append(f"{chain}: {parts}")
+    lines.append("custom (--decimals N): base (10^0), token (10^N)")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entry point. Returns a process exit code; never raises."""
+    import argparse
+    import sys
+
+    parser = argparse.ArgumentParser(
+        prog="exact_units.py",
+        description="Exact crypto unit converter. Integer arithmetic only; "
+        "no floats, no silent rounding.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    conv = sub.add_parser("convert", help="convert '<number> <unit>' to another unit")
+    conv.add_argument("amount", help="e.g. '1.5 ether', '21000 gwei', '1.5eth'")
+    conv.add_argument("to_unit", help="target unit, e.g. wei, btc, lamport, base")
+    conv.add_argument(
+        "--decimals",
+        type=int,
+        default=None,
+        metavar="N",
+        help="custom token mode: units are 'base' and 'token' (1 token = 10^N base)",
+    )
+    conv.add_argument(
+        "--round",
+        dest="rounding",
+        choices=ROUNDING_MODES,
+        default=None,
+        help="how to handle input finer than the smallest unit "
+        "(default: refuse)",
+    )
+
+    sub.add_parser("units", help="list known units and their scales")
+
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "units":
+            print(_unit_listing())
+            return 0
+        print(
+            convert(
+                args.amount,
+                args.to_unit,
+                decimals=args.decimals,
+                rounding=args.rounding,
+            )
+        )
+        return 0
+    except ConversionError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
