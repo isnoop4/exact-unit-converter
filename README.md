@@ -11,6 +11,26 @@ converts digit-for-digit.
 
 Python 3, standard library only. No install step.
 
+## Live demo
+
+**https://isnoop4.github.io/exact-unit-converter/** — an interactive page
+that shows the Precision behaviour, not just conversion: exact conversions
+(with the integer smallest-unit count) next to a hostile-input panel where
+scientific notation, hex, NaN, full-width digits, separators, signs,
+sub-smallest precision, and cross-chain requests are refused live with the
+same messages the CLI prints. A short terminal-cast of real CLI runs is at
+[`docs/demo.mp4`](docs/demo.mp4) (regenerable with
+`python3 tools/make_demo_video.py`).
+
+The page runs a JavaScript mirror of the converter
+([`docs/converter.js`](docs/converter.js), BigInt arithmetic, no `Number`
+math on amounts) because browsers do not run Python. **The Python module is
+the reference.** `python3 tools/check_parity.py` runs 47 shared cases
+([`tools/parity_cases.json`](tools/parity_cases.json): 19 accepted, 28
+rejected) through both implementations and requires identical values and
+identical error wording; it needs `node` on PATH, and the Python test suite
+below does not depend on it.
+
 ## Run
 
 ```sh
@@ -108,4 +128,5 @@ coding assistant (Muse). The design decisions above were fixed by the
 entrant before coding; the assistant wrote code and tests against them, and
 the entrant reviewed the result. The commit history shows the build order:
 README skeleton, core converter, CLI, hostile-input tests, round-trip
-tests, then this README.
+tests, README, then the live demo page, its parity check, and the
+terminal-cast video.
